@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>超能·植愈之旅</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #E8F1E6 0%, #F5F0E8 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* 加载界面 */
+        #loadingScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #E8F1E6 0%, #F5F0E8 100%);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #C5C0B8;
+            border-top-color: #2D5A27;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 16px;
+            color: #2D5A27;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 6px;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #2D5A27;
+            border-radius: 10px;
+            transition: width 0.2s;
+        }
+
+        .progress-percent {
+            font-size: 14px;
+            color: #8B7A6B;
+            margin-top: 10px;
+        }
+
+        /* 主内容初始隐藏 */
+        #mainContent {
+            display: none;
+            width: 100%;
+        }
+
+        .intro-page {
+            max-width: 450px;
+            margin: 0 auto;
+            background: transparent;
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .logo-area {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-img {
+            width: 80px;
+            height: 80px;
+            display: block;
+        }
+
+        .typewriter-container {
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 30px;
+            padding: 30px 25px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            margin-bottom: 50px;
+        }
+
+        .typewriter-text {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #2D5A27;
+            text-align: justify;
+            min-height: 280px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 18px;
+            background-color: #2D5A27;
+            margin-left: 2px;
+            vertical-align: middle;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .arrow-area {
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            animation: bounce 1.5s infinite;
+        }
+
+        .arrow-area:active {
+            transform: scale(0.95);
+        }
+
+        .arrow-icon {
+            font-size: 48px;
+            color: #2D5A27;
+            display: inline-block;
+        }
+
+        .arrow-text {
+            font-size: 14px;
+            color: #8B7A6B;
+            margin-top: 8px;
+            letter-spacing: 2px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
+        }
+
+        .tap-hint {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #A8C4A0;
+        }
+    </style>
+</head>
+<body>
+    <!-- 加载界面 -->
+    <div id="loadingScreen">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">正在加载秘境资源...</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-percent" id="progressPercent">0%</div>
+    </div>
+
+    <!-- 主内容（初始隐藏） -->
+    <div id="mainContent">
+        <div class="intro-page" id="introPage">
+            <div class="logo-area">
+                <img class="logo-img" src="https://pic1.imgdb.cn/item/6a086228578aba902a148b18.png" alt="超能">
+            </div>
+
+            <div class="typewriter-container">
+                <div class="typewriter-text" id="typewriterText"></div>
+            </div>
+
+            <div class="arrow-area" id="nextBtn">
+                <div class="arrow-icon">↓</div>
+                <div class="arrow-text">点击进入</div>
+            </div>
+            <div class="tap-hint">✨ 开启你的植愈之旅 ✨</div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 需要预加载的所有图片URL ====================
+        const imagesToLoad = [
+            // 品牌故事页的Logo
+            'https://pic1.imgdb.cn/item/6a086228578aba902a148b18.png',
+            
+            // 采集页（collect.html）的图片
+            'https://pic1.imgdb.cn/item/6a09e00342582d261d24bad2.png', // 背景图
+            'https://pic1.imgdb.cn/item/6a09e43e42582d261d24bb15.png', // 法国白鸢尾
+            'https://pic1.imgdb.cn/item/6a09e43c42582d261d24bb12.png', // 水仙
+            'https://pic1.imgdb.cn/item/6a09e43c42582d261d24bb13.png', // 含羞草
+            'https://pic1.imgdb.cn/item/6a09e49342582d261d24bb1f.png', // 土耳其玫瑰
+            'https://pic1.imgdb.cn/item/6a09e49342582d261d24bb1e.png', // 中国白兰
+            'https://pic1.imgdb.cn/item/6a09e49242582d261d24bb1d.png', // 印度晚香玉
+            'https://pic1.imgdb.cn/item/6a09e43c42582d261d24bb11.png', // 茉莉
+            'https://pic1.imgdb.cn/item/6a09e43b42582d261d24bb0f.png', // 雪松
+            'https://pic1.imgdb.cn/item/6a09e43c42582d261d24bb14.png', // 乌木
+            'https://pic1.imgdb.cn/item/6a09e49242582d261d24bb1c.png', // 白檀
+            
+            // 主程序页（index.html）的图片
+            'https://pic1.imgdb.cn/item/6a085c89578aba902a148aae.png', // 超能洗衣液
+            'https://pic1.imgdb.cn/item/6a085c8a578aba902a148ab2.png', // 脏衣服
+            'https://pic1.imgdb.cn/item/6a085c8a578aba902a148aaf.png', // 普通洗后
+            'https://pic1.imgdb.cn/item/6a085c8a578aba902a148ab0.png', // 超能洗后
+            'https://pic1.imgdb.cn/item/6a0c59e2a0971b8b02a3bf94.png'  // 二维码
+        ];
+
+        let loadedCount = 0;
+        const totalImages = imagesToLoad.length;
+        const progressFill = document.getElementById('progressFill');
+        const progressPercent = document.getElementById('progressPercent');
+        const loadingScreen = document.getElementById('loadingScreen');
+        const mainContent = document.getElementById('mainContent');
+
+        function updateProgress() {
+            const percent = Math.floor((loadedCount / totalImages) * 100);
+            progressFill.style.width = percent + '%';
+            progressPercent.innerText = percent + '%';
+            
+            if (loadedCount === totalImages) {
+                // 所有图片加载完成
+                setTimeout(() => {
+                    loadingScreen.style.opacity = '0';
+                    loadingScreen.style.transition = 'opacity 0.5s';
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                        mainContent.style.display = 'block';
+                        // 启动打字效果
+                        startTypeWriter();
+                    }, 500);
+                }, 300);
+            }
+        }
+
+        function imageLoaded() {
+            loadedCount++;
+            updateProgress();
+        }
+
+        // 预加载所有图片
+        imagesToLoad.forEach(url => {
+            const img = new Image();
+            img.onload = imageLoaded;
+            img.onerror = imageLoaded; // 即使失败也继续，防止卡死
+            img.src = url;
+        });
+
+        // ==================== 打字效果 ====================
+        const fullText = `超能品牌源于对传统洗涤的革新。2006年，纳爱斯集团颠覆性地推出以可再生天然油脂为原料的超能天然皂粉，开创了“绿色洗护”的先河。凭借“绿色、智能、时尚、环保”的理念，超能迅速成为中国天然洗护领域的领军品牌。
+
+超能植愈香氛洗衣液是该理念下的代表作。它蕴含10种100%天然植物精油，依托5重香氛专利技术，能实现长达720小时的持久留香，并具备摩擦生香、动态祛味的特性，让衣物护理成为一种沉浸式的“植愈之旅”。`;
+
+        let i = 0;
+        const typewriterElement = document.getElementById('typewriterText');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function startTypeWriter() {
+            typeWriter();
+        }
+
+        function typeWriter() {
+            if (i < fullText.length) {
+                typewriterElement.innerHTML = fullText.substring(0, i + 1) + '<span class="cursor"></span>';
+                i++;
+                setTimeout(typeWriter, 45);
+            } else {
+                typewriterElement.innerHTML = fullText;
+            }
+        }
+
+        // 点击箭头进入采集页
+        nextBtn.addEventListener('click', () => {
+            const page = document.getElementById('introPage');
+            page.style.transition = 'opacity 0.5s ease';
+            page.style.opacity = '0';
+            
+            setTimeout(() => {
+                window.location.href = 'collect.html';
+            }, 500);
+        });
+
+        nextBtn.style.cursor = 'pointer';
+        
+        // 设置超时保护：如果5秒后还没加载完，也显示内容（防止卡死）
+        setTimeout(() => {
+            if (loadedCount < totalImages) {
+                loadingScreen.style.display = 'none';
+                mainContent.style.display = 'block';
+                startTypeWriter();
+            }
+        }, 8000);
+    </script>
+</body>
+</html>
